@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Відкрити Viber</title>
+    <meta charset="utf-8">
+    <script>
+        // Отримуємо параметри з URL
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // Перенаправлення в Viber
+        function redirectToViber() {
+            const phone = getUrlParameter('phone');
+            
+            if (phone) {
+                console.log('Номер для Viber:', phone);
+                
+                // Спробувати відкрити Viber
+                window.location.href = `viber://chat?number=${phone}`;
+                
+                // Якщо через 2 секунди не перенаправило, показати повідомлення
+                setTimeout(function() {
+                    if (!document.hidden) {
+                        showFallbackMessage(phone);
+                    }
+                }, 2000);
+            } else {
+                document.getElementById('message').innerHTML = 
+                    '<h2>Помилка</h2><p>Номер телефону не вказано</p>';
+            }
+        }
+
+        function showFallbackMessage(phone) {
+            document.body.innerHTML = `
+                <div style="text-align: center; padding: 50px; font-family: Arial;">
+                    <h2>Не вдалося відкрити Viber</h2>
+                    <p>Можливо, додаток не встановлено</p>
+                    <p><strong>Номер телефону:</strong> ${phone}</p>
+                    <p>Скопіюйте номер та відкрийте Viber вручну</p>
+                    <button onclick="copyToClipboard('${phone}')" style="padding: 10px; margin: 5px;">
+                        Копіювати номер
+                    </button>
+                    <button onclick="window.close()" style="padding: 10px; margin: 5px;">
+                        Закрити
+                    </button>
+                </div>
+            `;
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert('Номер скопійовано: ' + text);
+            });
+        }
+
+        // Запускаємо при завантаженні сторінки
+        window.onload = redirectToViber;
+    </script>
+</head>
+<body style="text-align: center; padding: 50px; font-family: Arial;">
+    <div id="message">
+        <h2>Відкриваємо Viber...</h2>
+        <p>Зачекайте, будь ласка</p>
+    </div>
+</body>
+</html>
